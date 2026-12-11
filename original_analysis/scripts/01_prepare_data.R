@@ -8,7 +8,7 @@ dir.create(derived_dir, recursive = TRUE, showWarnings = FALSE)
 
 counts_path <- file.path(raw_dir, "GSE136825_genecounts_20190903.txt.gz")
 matrix_path <- file.path(raw_dir, "GSE136825_series_matrix.txt.gz")
-if (!file.exists(counts_path) || !file.exists(matrix_path)) stop("Run scripts/00_download_data.R first.")
+if (!file.exists(counts_path) || !file.exists(matrix_path)) stop("Run original_analysis/scripts/00_download_data.R first.")
 
 # GEO series matrices encode metadata as tab-separated lines beginning with a
 # field name. This helper returns the sample-wise values for one requested field.

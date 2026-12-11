@@ -1,48 +1,22 @@
-# GSE136825: chronic rhinosinusitis with nasal polyps
+# Tutorial: RNA-seq quality control and differential expression
 
-This project reproducibly analyzes the processed bulk RNA-seq gene counts from [GEO GSE136825](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE136825). The study used SMART-Seq v2 libraries sequenced on Illumina HiSeq 4000 and aligned reads to GRCh38 with gene counts from featureCounts on GENCODE v26.
+This tutorial follows public bulk RNA-seq data from [GEO GSE136825](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE136825), from counts through cleaning, filtering, TMM normalization, quality-control plots, and DESeq2. The guiding question is: **How does expression in nasal polyp tissue differ from control inferior turbinate tissue?** This is an observational comparison of different tissue sites as well as disease groups; it cannot by itself establish cause or separate tissue and disease effects.
 
-## Scientific scope
+## Start here
 
-The preregistered primary comparison is **nasal polyp tissue (NP, n = 42)** versus **control inferior turbinate (Control_IT, n = 28)**. The supplied count matrix also contains nasal-polyp inferior-turbinate samples (CRSwNP_IT, n = 33). These counts are reconstructed directly from the submitted GEO sample metadata; they take precedence over abbreviated counts in secondary descriptions. CRSwNP_IT samples are deliberately excluded from the first differential-expression model because they are a different tissue/clinical context and should only be used in a separately specified sensitivity or paired analysis.
+1. Read the [workflow overview and setup](mosuite_workflow/README.md).
+2. Follow the numbered lessons: [clean](mosuite_workflow/lessons/01_clean.md), [filter](mosuite_workflow/lessons/02_filter.md), [normalize and inspect QC](mosuite_workflow/lessons/03_normalize_qc.md), [consider batch effects](mosuite_workflow/lessons/04_batch_correction.md), and [differential expression](mosuite_workflow/lessons/05_differential_expression.md).
+3. Use the [output guide](mosuite_workflow/OUTPUTS.md) to find what each generated file means and which script made it.
 
-The workflow performs:
+Each lesson links to the code that runs it. Work from the repository root, and inspect the output before moving on; scripts do not automatically remove samples based on QC plots.
 
-1. Download and checksum validation of the GEO count matrix and series metadata.
-2. Explicit reconstruction and validation of the sample sheet from GEO metadata.
-3. Count-level QC, low-expression filtering, PCA, and sample/library summaries.
-4. DESeq2 differential expression (NP relative to Control_IT).
-5. Gene Ontology over-representation and ranked GSEA on the primary contrast.
-
-## Reproduce
-
-Use R 4.5 or later. Install the required CRAN and Bioconductor packages once:
-
-```sh
-Rscript scripts/install_dependencies.R
+```text
+GEO counts + metadata -> clean/check -> filter -> TMM + voom -> QC plots
+                                         |
+                                         +-> raw retained counts -> DESeq2 -> MA plot
+                         normalized expression -> optional ComBat (only with valid batch metadata)
 ```
 
-Run every analysis stage from the repository root:
+The three groups are NP (nasal polyp tissue, 42), Control_IT (control inferior turbinate, 28), and CRSwNP_IT (inferior turbinate from patients with nasal polyps, 33). The primary DESeq2 comparison is NP versus Control_IT; the all-sample QC retains all three groups.
 
-```sh
-Rscript scripts/00_download_data.R
-Rscript scripts/01_prepare_data.R
-Rscript scripts/02_primary_deseq2.R
-Rscript scripts/03_pathway_analysis.R
-```
-
-Or, after `make` is available, run `make all`. Results are written only under `results/`; inputs and derived intermediates are excluded from Git.
-
-For a smaller, beginner-oriented analysis in one file, use `simple_gse136825_analysis.R`. It runs only the primary DESeq2 comparison and creates a PCA, volcano plot, and results CSV in `simple_results/`.
-
-## Outputs
-
-- `results/qc/`: library size, detected-gene, and PCA figures.
-- `results/deseq2/`: the complete DESeq2 table and FDR-significant subset.
-- `results/pathways/`: GO enrichment and ranked GSEA results.
-- `data/derived/sample_metadata.csv`: auditable sample-group assignment.
-- `data/derived/analysis_manifest.txt`: input checksums and software versions.
-
-## Important interpretation boundary
-
-This is a tissue-level observational contrast. It can identify associations with CRSwNP nasal polyp tissue, but it cannot distinguish cell-composition changes from within-cell-type regulation or establish causality. Inspect the QC plots before interpreting differential-expression or enrichment results.
+The [earlier analysis](original_analysis/README.md) is kept separately for reference. Tutorial results are written under `results/mosuite_workflow/`, and are not committed to Git. The tutorial is an adaptation of MOSuite matrix-level operations; no MultiOmicDataSet is constructed. TMM replaces the MOSuite normalization wrapper's quantile default. See the [workflow overview](mosuite_workflow/README.md) for source provenance and validation limits.

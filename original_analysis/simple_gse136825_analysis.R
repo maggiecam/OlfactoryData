@@ -38,11 +38,11 @@ library(ggplot2)
 
 
 # ---- 2. Define folders and download the public GEO files -------------------
-# `data/raw` contains the original downloaded files. `simple_results` is where
+# `data/raw` contains the original downloaded files. `results/original_analysis/simple_results` is where
 # this short tutorial writes its results. Keeping them separate avoids mixing
 # inputs with outputs.
 raw_folder <- "data/raw"
-results_folder <- "simple_results"
+results_folder <- "results/original_analysis/simple_results"
 dir.create(raw_folder, recursive = TRUE, showWarnings = FALSE)
 dir.create(results_folder, recursive = TRUE, showWarnings = FALSE)
 
@@ -194,4 +194,4 @@ ggsave(file.path(results_folder, "volcano_NP_vs_Control_IT.png"), volcano_plot, 
 # ---- 9. Record the R package versions ----------------------------------------
 # This makes it easier to reproduce or troubleshoot the analysis later.
 writeLines(capture.output(sessionInfo()), file.path(results_folder, "sessionInfo.txt"))
-message("Finished. Open the files in 'simple_results' to inspect the analysis.")
+message("Finished. Open the files in 'results/original_analysis/simple_results' to inspect the analysis.")
